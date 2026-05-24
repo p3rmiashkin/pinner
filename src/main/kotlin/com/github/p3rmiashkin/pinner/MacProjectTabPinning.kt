@@ -20,6 +20,7 @@ import com.intellij.openapi.project.ProjectCloseListener
 import com.intellij.openapi.startup.ProjectActivity
 import com.intellij.openapi.util.SystemInfoRt
 import com.intellij.openapi.wm.IdeFrame
+import com.intellij.openapi.wm.IdeGlassPaneUtil
 import com.intellij.openapi.wm.WindowManager
 import com.intellij.ui.tabs.impl.JBTabsImpl
 import com.intellij.util.concurrency.AppExecutorUtil
@@ -35,6 +36,7 @@ private const val REORDER_DELAY_MS = 750L
 private const val WINDOW_TABS_COMPONENT_CLASS = "com.intellij.ui.mac.WindowTabsComponent"
 private const val PINNER_INSTALLED_KEY = "com.github.p3rmiashkin.pinner.installed"
 private const val PINNER_ORIGINAL_POPUP_KEY = "com.github.p3rmiashkin.pinner.originalPopup"
+private const val PINNER_DRAG_BLOCKER_INSTALLED_KEY = "com.github.p3rmiashkin.pinner.dragBlockerInstalled"
 
 class MacPinnedProjectTabActivity : ProjectActivity {
     override suspend fun execute(project: Project) {
@@ -128,6 +130,7 @@ class MacProjectTabPinningService : SimplePersistentStateComponent<MacProjectTab
 
         findWindowTabsComponents().forEach { tabs ->
             installPopupGroup(tabs)
+            installDragBlocker(tabs)
             updateTabIcons(tabs)
         }
     }
@@ -152,6 +155,22 @@ class MacProjectTabPinningService : SimplePersistentStateComponent<MacProjectTab
             ActionPlaces.POPUP,
             false,
         )
+    }
+
+    private fun installDragBlocker(tabs: JBTabsImpl) {
+        if (tabs.getClientProperty(PINNER_DRAG_BLOCKER_INSTALLED_KEY) == true) {
+            return
+        }
+
+        val blocker = PinnedProjectTabDragBlocker(
+            infoAt = { tabs.findInfo(it) },
+            isPinned = { project(it)?.let(::isPinned) == true },
+        )
+        val application = ApplicationManager.getApplication()
+        val glassPane = IdeGlassPaneUtil.find(tabs)
+        glassPane.addMousePreprocessor(blocker, application)
+        glassPane.addMouseMotionPreprocessor(blocker, application)
+        tabs.putClientProperty(PINNER_DRAG_BLOCKER_INSTALLED_KEY, true)
     }
 
     private fun updateTabIcons(tabs: JBTabsImpl) {
