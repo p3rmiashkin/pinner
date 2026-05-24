@@ -1,11 +1,9 @@
-<!-- Plugin Configuration File. Read more: https://plugins.jetbrains.com/docs/intellij/plugin-configuration-file.html -->
 <idea-plugin>
     <id>com.github.p3rmiashkin.pinner</id>
-    <name>pinner</name>
+    <name>Pinner</name>
     <vendor>p3rmiashkin</vendor>
     <description><![CDATA[
-        <p><b>pinner</b> is a repository that provides a pure template to make it easier to create a new plugin project.</p>
-        <p>The main goal of this template is to speed up the setup phase of plugin development for both new and experienced developers by preconfiguring the project scaffold and CI, linking to the proper documentation pages, and keeping everything organized.</p>
+        <p>Adds a pin action to macOS project window tabs and keeps newly opened project tabs before the pinned tab.</p>
     ]]></description>
 
     <depends>com.intellij.modules.platform</depends>
@@ -13,7 +11,11 @@
     <resource-bundle>messages.MyBundle</resource-bundle>
 
     <extensions defaultExtensionNs="com.intellij">
-        <toolWindow factoryClass="com.github.p3rmiashkin.pinner.toolWindow.MyToolWindowFactory" id="MyToolWindow"/>
-        <postStartupActivity implementation="com.github.p3rmiashkin.pinner.startup.MyProjectActivity" />
+        <postStartupActivity implementation="com.github.p3rmiashkin.pinner.MacPinnedProjectTabActivity"/>
     </extensions>
+
+    <applicationListeners>
+        <listener class="com.github.p3rmiashkin.pinner.MacPinnedProjectTabCloseListener"
+                  topic="com.intellij.openapi.project.ProjectCloseListener"/>
+    </applicationListeners>
 </idea-plugin>

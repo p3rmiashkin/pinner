@@ -1,6 +1,6 @@
 <!-- Keep a Changelog guide -> https://keepachangelog.com -->
 
-# pinner Changelog
+# Pinner Changelog
 
 ## [Unreleased]
 ### Added
